@@ -1,4 +1,6 @@
-export const API_BASE = '/v1';
+export const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? '/v1'
+  : 'http://localhost:8000/v1';
 
 export const ROLES = {
   ADMIN: 'admin',

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
                 "http://127.0.0.1:5173",
                 "http://localhost:3000",
                 "http://127.0.0.1:3000",
+                "https://acad-sync-one.vercel.app",
+                "https://acad-sync-2a5ts36a0-gargolesjohn853-3274s-projects.vercel.app",
             ]
 
     # File uploads
