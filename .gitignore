@@ -1,0 +1,21 @@
+# Node
+node_modules/
+dist/
+.eslintcache
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Databases & local files
+*.db
+*.sqlite
+.env
+uploads/
+
+# Windows
+Thumbs.db
+Desktop.ini
