@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "domain": "acadsync.edu.ph",
+    "verified": true,
+    "authenticated": true,
+    "dns_records": {
+      "dkim": {
+        "type": "txt",
+        "host": "mail._domainkey.acadsync.edu.ph",
+        "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC3Y..."
+      },
+      "brevo_code": {
+        "type": "txt",
+        "host": "acadsync.edu.ph",
+        "value": "brevo-code-acadsync-verification-key-12345"
+      }
+    }
+  }
+]

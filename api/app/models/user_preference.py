@@ -18,6 +18,8 @@ class UserPreference(Base):
     notifications_email = Column(Boolean, default=True)
     notifications_bell = Column(Boolean, default=True)
     notifications_messages = Column(Boolean, default=True)
+    notifications_push = Column(Boolean, default=True)
+    notifications_sms = Column(Boolean, default=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     # Relationships

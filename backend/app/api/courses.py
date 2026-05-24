@@ -40,7 +40,7 @@ def create_course(
     if existing:
         raise HTTPException(status_code=400, detail="Course code already exists.")
     
-    course = Course(code=req.code.upper(), name=req.name)
+    course = Course(code=req.code.upper(), name=req.name, credit_units=req.credit_units)
     db.add(course)
     db.commit()
     db.refresh(course)

@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
-    Column, Integer, String, Text, DateTime, ForeignKey, Index, UniqueConstraint,
+    Column, Integer, String, Text, DateTime, ForeignKey, Index, UniqueConstraint, Boolean,
 )
 from sqlalchemy.orm import relationship
 
@@ -16,8 +16,12 @@ class Submission(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     assignment_id = Column(Integer, ForeignKey("assignments.id"), nullable=False)
     student_id = Column(String(20), ForeignKey("users.id"), nullable=False)
-    file_path = Column(String(255), nullable=False)
-    file_original_name = Column(String(255), nullable=False)
+    file_path = Column(String(255), nullable=True)
+    file_original_name = Column(String(255), nullable=True)
+    submission_url = Column(String(500), nullable=True)
+    status = Column(String(20), default="Submitted", nullable=False)  # Submitted, Late, Rejected, Graded
+    is_late = Column(Boolean, default=False, nullable=False)
+    malware_scan_status = Column(String(30), default="stub_clean", nullable=False)
     grade = Column(Integer, nullable=True)
     feedback = Column(Text, nullable=True)
     submitted_at = Column(DateTime, default=datetime.utcnow)

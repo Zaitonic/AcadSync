@@ -10,7 +10,11 @@ class SubmissionResponse(BaseModel):
     assignment_id: int
     student_id: str
     student_name: Optional[str] = None
-    file_name: str
+    file_name: Optional[str] = None
+    submission_url: Optional[str] = None
+    status: str = "Submitted"
+    is_late: bool = False
+    malware_scan_status: str = "stub_clean"
     grade: Optional[int] = None
     feedback: Optional[str] = None
     submitted_at: datetime
@@ -23,3 +27,7 @@ class SubmissionResponse(BaseModel):
 class GradeRequest(BaseModel):
     grade: int
     feedback: Optional[str] = None
+
+
+class UrlSubmissionRequest(BaseModel):
+    url: str

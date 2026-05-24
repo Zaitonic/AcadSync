@@ -11,6 +11,7 @@ class AnnouncementCreate(BaseModel):
     type: str  # ACADEMIC, URGENT, CAMPUS, FACULTY
     target_audience: Optional[str] = "ALL"
     target_class: Optional[str] = None
+    is_pinned: bool = False
 
 
 class AnnouncementUpdate(BaseModel):
@@ -18,6 +19,7 @@ class AnnouncementUpdate(BaseModel):
     body: Optional[str] = None
     type: Optional[str] = None
     target_class: Optional[str] = None
+    is_pinned: Optional[bool] = None
 
 
 class AnnouncementResponse(BaseModel):
@@ -28,6 +30,7 @@ class AnnouncementResponse(BaseModel):
     color: str
     target_audience: str
     target_class: Optional[str] = None
+    is_pinned: bool = False
     author_id: str
     author_name: Optional[str] = None
     created_at: datetime

@@ -17,7 +17,9 @@ export function AnnouncementsView() {
   const [annType, setAnnType] = useState('CAMPUS');
   const [target, setTarget] = useState('ALL');
   const [targetClass, setTargetClass] = useState('');
+  const [pinned, setPinned] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [filterType, setFilterType] = useState('ALL');
 
   useEffect(() => { fetchAnns(); }, []);
 
@@ -30,7 +32,7 @@ export function AnnouncementsView() {
     if (!title.trim() || !body.trim()) { toast('Please fill in all fields', 'error', 'fa-exclamation-circle'); return; }
     setSaving(true);
     try {
-      const payload = { title, body, type: annType, target_audience: target, target_class: targetClass };
+      const payload = { title, body, type: annType, target_audience: target, target_class: targetClass, is_pinned: pinned };
       if (showEdit) {
         await api.patch(`/announcements/${showEdit.id}`, payload);
         toast('Announcement updated!', 'success', 'fa-check-circle');
@@ -39,7 +41,7 @@ export function AnnouncementsView() {
         toast('Announcement posted!', 'success', 'fa-check-circle');
       }
       setShowCreate(false); setShowEdit(null);
-      setTitle(''); setBody(''); setAnnType('CAMPUS'); setTarget('ALL'); setTargetClass('');
+      setTitle(''); setBody(''); setAnnType('CAMPUS'); setTarget('ALL'); setTargetClass(''); setPinned(false);
       fetchAnns();
     } catch (e: any) { toast(e.response?.data?.detail || 'Failed to save', 'error', 'fa-times-circle'); }
     finally { setSaving(false); }
@@ -59,6 +61,7 @@ export function AnnouncementsView() {
     setAnnType(a.type);
     setTarget(a.target_audience);
     setTargetClass(a.target_class || '');
+    setPinned(!!a.is_pinned);
     setShowEdit(a);
   };
 
@@ -88,6 +91,7 @@ export function AnnouncementsView() {
           <div className="page-header-actions">
             <button className="btn-primary" onClick={() => {
               setShowCreate(true);
+              setPinned(false);
               if (user.role !== 'admin') {
                 setAnnType('ACADEMIC');
                 setTarget('STUDENTS');
@@ -101,14 +105,19 @@ export function AnnouncementsView() {
 
       {loading ? <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>Loading...</div> : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {anns.map(a => (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+            {['ALL', 'URGENT', 'CAMPUS', 'ACADEMIC', 'FACULTY'].map(t => (
+              <button key={t} className={`btn-${filterType === t ? 'primary' : 'secondary'}`} style={{ padding: '6px 10px', fontSize: 11 }} onClick={() => setFilterType(t)}>{t}</button>
+            ))}
+          </div>
+          {anns.filter(a => filterType === 'ALL' || a.type === filterType).map(a => (
             <div key={a.id} className="card fade-in" style={{ padding: '12px 16px', position: 'relative', overflow: 'hidden', display: 'flex', gap: '16px', alignItems: 'center' }}>
               <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: `var(--${a.color || 'indigo'})`, opacity: 0.1, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <i className={`fas ${a.type === 'URGENT' ? 'fa-exclamation-triangle' : a.type === 'ACADEMIC' ? 'fa-graduation-cap' : 'fa-bullhorn'}`} style={{ color: `var(--${a.color || 'indigo'})`, fontSize: '14px', opacity: 1 }}></i>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2px' }}>
-                  <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.title}</div>
+                  <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.is_pinned && <i className="fas fa-thumbtack" style={{ color: '#f59e0b', marginRight: 6 }}></i>}{a.title}</div>
                   <div style={{ fontSize: '10px', color: 'var(--text-muted)', flexShrink: 0 }}>{formatDateTime(a.created_at)}</div>
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -130,13 +139,13 @@ export function AnnouncementsView() {
               )}
             </div>
           ))}
-          {anns.length === 0 && <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}><i className="fas fa-bullhorn" style={{ fontSize: '32px', marginBottom: '12px', display: 'block', opacity: 0.5 }}></i>No announcements</div>}
+          {anns.filter(a => filterType === 'ALL' || a.type === filterType).length === 0 && <div style={{ textAlign: 'center', padding: '60px', color: 'var(--text-muted)' }}><i className="fas fa-bullhorn" style={{ fontSize: '32px', marginBottom: '12px', display: 'block', opacity: 0.5 }}></i>No announcements</div>}
         </div>
       )}
 
       {/* Create/Edit Modal */}
       {(showCreate || showEdit) && (
-        <Modal onClose={() => { setShowCreate(false); setShowEdit(null); setTitle(''); setBody(''); setTargetClass(''); }} 
+        <Modal onClose={() => { setShowCreate(false); setShowEdit(null); setTitle(''); setBody(''); setTargetClass(''); setPinned(false); }} 
           title={showEdit ? 'Edit Announcement' : 'Post Announcement'} icon="fa-bullhorn">
           <div style={{ marginBottom: 16 }}>
             <label className="label">Title</label>
@@ -188,6 +197,10 @@ export function AnnouncementsView() {
             <label className="label">Content</label>
             <textarea className="input" rows={5} placeholder="Write your announcement..." value={body} onChange={e => setBody(e.target.value)} style={{ resize: 'none' }} />
           </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20, fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>
+            <input type="checkbox" checked={pinned} onChange={e => setPinned(e.target.checked)} />
+            Pin to top of feed
+          </label>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button className="btn-secondary" onClick={() => { setShowCreate(false); setShowEdit(null); }}>Cancel</button>
             <button className="btn-primary" onClick={handleSave} disabled={saving}>

@@ -19,6 +19,7 @@ interface AuthState {
 const defaultPrefs: Preferences = {
   dark_mode: true, accent_color: 'indigo',
   notifications_email: true, notifications_bell: true, notifications_messages: true,
+  notifications_push: true, notifications_sms: false,
 };
 
 export const useAuth = create<AuthState>((set, get) => ({

@@ -12,6 +12,8 @@ import { UserManagementView } from './UserManagementView';
 import { SectionsView } from './SectionsView';
 import { CoursesView } from './CoursesView.tsx';
 import { GradesView } from './GradesView.tsx';
+import { AttendanceView } from './AttendanceView.tsx';
+import { AnalyticsView } from './AnalyticsView.tsx';
 
 export function Dashboard() {
   const { user } = useAuth();
@@ -82,8 +84,10 @@ export function Dashboard() {
       case 'announcements': return <AnnouncementsView />;
       case 'inbox': return <MessagesView />;
       case 'schedule': return <ScheduleView />;
+      case 'attendance': return <AttendanceView />;
       case 'assignments': return <AssignmentsView />;
-      case 'grades': return (isProf || isManager) ? <GradesView /> : <OverviewView setActiveTab={handleTabChange} />;
+      case 'grades': return <GradesView />;
+      case 'analytics': return isManager ? <AnalyticsView /> : <OverviewView setActiveTab={handleTabChange} />;
       case 'settings': return <SettingsView />;
       case 'user-management': return isManager ? <UserManagementView /> : <OverviewView setActiveTab={handleTabChange} />;
       case 'sections': return isManager ? <SectionsView /> : <OverviewView setActiveTab={handleTabChange} />;

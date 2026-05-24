@@ -12,7 +12,7 @@ cd ..
 
 echo [2/2] Starting Frontend Server (Vite/React on Port 5173)...
 cd frontend
-start "AcadSync Frontend" cmd /k "npm.cmd run dev"
+start "AcadSync Frontend" cmd /k "npm.cmd run dev -- --host localhost --port 5173 --strictPort"
 cd ..
 
 echo.

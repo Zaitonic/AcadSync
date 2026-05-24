@@ -12,6 +12,7 @@ export function UserManagementView() {
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState<User | null>(null);
   const [saving, setSaving] = useState(false);
+  const [generatedPassword, setGeneratedPassword] = useState('');
 
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear.toString().slice(-2));
@@ -65,14 +66,16 @@ export function UserManagementView() {
 
   const handleAddUser = async () => {
     const f = addForm;
-    if (!f.first_name || !f.last_name || !f.password || !f.department_section) {
+    if (!f.first_name || !f.last_name || !f.department_section) {
       toast('Please fill required fields', 'error', 'fa-exclamation-circle'); return;
     }
     setSaving(true);
     try {
       const name = `${f.last_name}, ${f.first_name}${f.middle_initial ? ' ' + f.middle_initial + '.' : ''}`;
-      await api.post('/users', { ...f, name, section_id: f.section_id || null, year: selectedYear });
-      toast('User created successfully!', 'success', 'fa-check-circle');
+      const { data } = await api.post('/users', { ...f, password: f.password || null, name, section_id: f.section_id || null, year: selectedYear });
+      const generated = data.data?.default_password;
+      setGeneratedPassword(generated || '');
+      toast(generated ? `User created. Default password: ${generated}` : 'User created successfully!', 'success', 'fa-check-circle');
       setShowAdd(false); setAddForm(emptyAdd);
       fetchUsers(search || undefined);
     } catch (e: any) { toast(e.response?.data?.detail || 'Failed to create user', 'error', 'fa-times-circle'); }
@@ -286,13 +289,23 @@ export function UserManagementView() {
                 </select>
               )}
             </div>
-            <div style={{ flex: 1 }}><label className="label">Password *</label><input type="password" className="input" placeholder="Set password" value={addForm.password} onChange={e => setAddForm({ ...addForm, password: e.target.value })} /></div>
+            <div style={{ flex: 1 }}><label className="label">Password</label><input type="password" className="input" placeholder="Leave blank to auto-generate" value={addForm.password} onChange={e => setAddForm({ ...addForm, password: e.target.value })} /></div>
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button className="btn-secondary" onClick={() => setShowAdd(false)}>Cancel</button>
             <button className="btn-primary" onClick={handleAddUser} disabled={saving}>
               {saving ? <i className="fas fa-spinner fa-spin"></i> : <><i className="fas fa-user-plus" style={{ marginRight: 6 }}></i>Create User</>}
             </button>
+          </div>
+        </Modal>
+      )}
+
+      {generatedPassword && (
+        <Modal onClose={() => setGeneratedPassword('')} title="Default Password Generated" icon="fa-key" iconColor="#f59e0b">
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 14 }}>Share this temporary password with the new user through an approved channel.</div>
+          <div style={{ padding: 14, borderRadius: 12, background: 'var(--bg-surface)', border: '1px solid var(--border)', fontSize: 22, fontWeight: 900, letterSpacing: 1, color: 'var(--text-primary)', textAlign: 'center' }}>{generatedPassword}</div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
+            <button className="btn-primary" onClick={() => setGeneratedPassword('')}>Done</button>
           </div>
         </Modal>
       )}

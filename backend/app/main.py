@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -12,6 +12,8 @@ from app.config import settings
 from app.database import engine, Base, SessionLocal
 from app.api.router import api_router
 from app.models import *  # Import all models to register with Base
+from app.realtime import hub
+from app.security import decode_token
 
 
 def seed_database():
@@ -24,10 +26,16 @@ def seed_database():
     from app.models.schedule import Schedule
     from app.models.user_preference import UserPreference
     from app.models.section import Section
+    from app.models.course import Course
+    from app.models.grade import Grade
+    from app.models.attendance import Attendance
+    from app.models.grade_weight_preset import GradeWeightPreset
     from app.seed.default_data import (
         get_default_users, get_default_announcements, get_default_messages,
         get_default_assignments, get_default_submissions, get_default_schedules,
-        get_default_preferences, get_default_sections,
+        get_default_preferences, get_default_sections, get_default_courses,
+        get_default_section_course_links, get_default_section_instructor_links,
+        get_default_grades, get_default_attendance, get_default_grade_weight_presets,
     )
 
     db = SessionLocal()
@@ -36,10 +44,22 @@ def seed_database():
             print("[INFO] Seeding database with default data...")
             for s in get_default_sections():
                 db.add(Section(**s))
+            for c in get_default_courses():
+                db.add(Course(**c))
             db.commit()
             
             for u in get_default_users():
                 db.add(User(**u))
+            db.commit()
+
+            for section_id, course_codes in get_default_section_course_links().items():
+                section = db.query(Section).filter(Section.id == section_id).first()
+                if section:
+                    section.courses = db.query(Course).filter(Course.code.in_(course_codes)).all()
+            for section_id, instructor_ids in get_default_section_instructor_links().items():
+                section = db.query(Section).filter(Section.id == section_id).first()
+                if section:
+                    section.instructors = db.query(User).filter(User.id.in_(instructor_ids)).all()
             db.commit()
 
             for a in get_default_announcements():
@@ -48,6 +68,8 @@ def seed_database():
                 db.add(Message(**m))
             for a in get_default_assignments():
                 db.add(Assignment(**a))
+            for w in get_default_grade_weight_presets():
+                db.add(GradeWeightPreset(**w))
             db.commit()
 
             for s in get_default_submissions():
@@ -56,6 +78,10 @@ def seed_database():
                 db.add(Schedule(**sc))
             for p in get_default_preferences():
                 db.add(UserPreference(**p))
+            for g in get_default_grades():
+                db.add(Grade(**g))
+            for att in get_default_attendance():
+                db.add(Attendance(**att))
             db.commit()
             print("[OK] Database seeded successfully!")
         else:
@@ -80,7 +106,15 @@ if settings.DATABASE_URL.startswith("sqlite"):
                         col_type = col.type.compile(engine.dialect)
                         default_val = ""
                         if col.default is not None:
-                            default_val = f" DEFAULT {col.default.arg!r}" if hasattr(col.default, 'arg') else ""
+                            default_arg = getattr(col.default, "arg", None)
+                            if default_arg is not None and not callable(default_arg):
+                                if isinstance(default_arg, bool):
+                                    default_val = f" DEFAULT {1 if default_arg else 0}"
+                                elif isinstance(default_arg, (int, float)):
+                                    default_val = f" DEFAULT {default_arg}"
+                                else:
+                                    escaped = str(default_arg).replace("'", "''")
+                                    default_val = f" DEFAULT '{escaped}'"
                         sql = f"ALTER TABLE {table_name} ADD COLUMN {col.name} {col_type}{default_val}"
                         conn.execute(text(sql))
                         print(f"[MIGRATE] Added column {table_name}.{col.name} ({col_type})")
@@ -109,6 +143,43 @@ app.add_middleware(
 
 # Routes
 app.include_router(api_router)
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    """Authenticated realtime channel for grades, attendance, notifications, and messages."""
+    token = websocket.query_params.get("token")
+    if not token:
+        await websocket.close(code=1008)
+        return
+
+    try:
+        payload = decode_token(token)
+        user_id = payload.get("sub")
+        if payload.get("type") != "access" or not user_id:
+            await websocket.close(code=1008)
+            return
+    except Exception:
+        await websocket.close(code=1008)
+        return
+
+    db = SessionLocal()
+    try:
+        from app.models.user import User
+
+        user = db.query(User).filter(User.id == user_id, User.is_active == True).first()
+        if not user:
+            await websocket.close(code=1008)
+            return
+    finally:
+        db.close()
+
+    await hub.connect(user_id, websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        hub.disconnect(user_id, websocket)
 
 # --- Serve frontend static files in production ---
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"

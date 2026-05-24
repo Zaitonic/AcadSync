@@ -19,6 +19,7 @@ export interface Course {
   id: number;
   code: string;
   name: string;
+  credit_units: number;
 }
 
 export interface Section {
@@ -54,6 +55,7 @@ export interface Announcement {
   color: string;
   target_audience: string;
   target_class?: string;
+  is_pinned?: boolean;
   author_id: string;
   author_name: string;
   created_at: string;
@@ -63,15 +65,21 @@ export interface Assignment {
   id: number;
   course_code: string;
   course_name: string;
+  section?: string;
   title: string;
   description: string;
   due_date: string;
   max_points: number;
+  allowed_file_types?: string;
+  allow_late?: boolean;
   instructor_id: string;
   instructor_name: string;
   submission_count: number;
   submitted_by_me?: boolean;
   my_grade?: number | null;
+  my_feedback?: string | null;
+  my_status?: string | null;
+  is_submitted?: boolean;
   created_at: string;
   submissions?: Submission[];
 }
@@ -81,7 +89,11 @@ export interface Submission {
   assignment_id?: number;
   student_id: string;
   student_name?: string;
-  file_name: string;
+  file_name?: string;
+  submission_url?: string;
+  status?: string;
+  is_late?: boolean;
+  malware_scan_status?: string;
   grade: number | null;
   feedback?: string;
   submitted_at: string;
@@ -106,6 +118,8 @@ export interface Preferences {
   notifications_email: boolean;
   notifications_bell: boolean;
   notifications_messages: boolean;
+  notifications_push: boolean;
+  notifications_sms: boolean;
 }
 
 export interface Grade {
@@ -123,8 +137,42 @@ export interface Grade {
   exam_score: number;
   final_grade: number;
   percentage_score: number;
+  credit_units?: number;
+  quiz_percentage?: number;
+  quizzes_data?: string;
+  breakdown?: Record<string, { raw: number | string; percentage: number }>;
   remarks: string;
   updated_at: string;
+}
+
+export interface AttendanceRecord {
+  id: number;
+  student_id: string;
+  student_name?: string;
+  professor_id?: string;
+  professor_name?: string;
+  schedule_id?: number;
+  course_code?: string;
+  course_name?: string;
+  section?: string;
+  attendance_date: string;
+  status: 'Pending' | 'Approved' | 'Late' | 'Absent' | 'Rejected';
+  source: string;
+  check_in_at?: string;
+  decided_at?: string;
+  decided_by?: string;
+  notes?: string;
+  created_at?: string;
+}
+
+export interface NotificationItem {
+  id: number;
+  title: string;
+  body: string;
+  category: string;
+  link?: string;
+  is_read: boolean;
+  created_at: string;
 }
 
 export interface ApiResponse<T = any> {

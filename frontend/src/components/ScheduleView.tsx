@@ -82,8 +82,13 @@ export function ScheduleView() {
     setShowAdd(true);
   };
 
-  const renderSchedPill = (s: Schedule) => (
-    <div key={s.id} className="sched-pill" style={{ position: 'relative', overflow: 'hidden', minHeight: '80px' }}>
+  const renderSchedPill = (s: Schedule) => {
+    const now = new Date();
+    const hm = now.toTimeString().slice(0, 5);
+    const active = s.day_of_week === getTodayName() && hm >= s.start_time && hm <= s.end_time;
+    return (
+    <div key={s.id} className="sched-pill" style={{ position: 'relative', overflow: 'hidden', minHeight: '80px', boxShadow: active ? '0 0 0 3px rgba(34,197,94,.35), 0 8px 24px rgba(34,197,94,.18)' : undefined }}>
+      {active && <div style={{ position: 'absolute', top: 8, left: 8, background: '#22c55e', color: 'white', borderRadius: 999, padding: '2px 7px', fontSize: 8, fontWeight: 900 }}>LIVE</div>}
       <button onClick={() => removeSchedule(s.id)} style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(0,0,0,0.1)', border: 'none', color: 'rgba(255,255,255,0.7)', cursor: 'pointer', padding: '4px', borderRadius: '4px' }}>
         <i className="fas fa-times" style={{ fontSize: '10px' }}></i>
       </button>
@@ -98,6 +103,7 @@ export function ScheduleView() {
       </div>
     </div>
   );
+  };
 
   return (
     <div>

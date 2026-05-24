@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Index
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Index, Boolean
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -19,6 +19,7 @@ class Announcement(Base):
     color = Column(String(20), nullable=False)  # "indigo", "red", "amber", "emerald"
     target_audience = Column(String(20), nullable=False)  # "ALL", "STUDENTS", "FACULTY"
     target_class = Column(String(50), nullable=True)  # e.g. "BSIT 4A"
+    is_pinned = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

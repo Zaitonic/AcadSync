@@ -1,0 +1,71 @@
+[
+  {
+    "timestamp": "2026-05-24T20:42:10.596382Z",
+    "subject": "New Announcement: sdasdasdasdas",
+    "sender": "AcadSync Notifications <lozadamarklaurence226@gmail.com>",
+    "recipients": [
+      "lozadamarklaurence226@gmail.com",
+      "marklaurencelozada6@gmail.com",
+      "zyrus.john.magsumbol.edu.ph@gmail.com"
+    ],
+    "status": "Success",
+    "mode": "Direct SMTP",
+    "error_details": ""
+  },
+  {
+    "timestamp": "2026-05-24T20:40:42.957490Z",
+    "subject": "New Announcement: System Test Announcement",
+    "sender": "AcadSync Notifications <lozadamarklaurence226@gmail.com>",
+    "recipients": [
+      "lozadamarklaurence226@gmail.com"
+    ],
+    "status": "Success",
+    "mode": "Direct SMTP",
+    "error_details": ""
+  },
+  {
+    "timestamp": "2026-05-24T20:17:10.877646Z",
+    "subject": "New Announcement: sadasdasdasd",
+    "sender": "AcadSync Notifications <noreply@yourverifieddomain.com>",
+    "recipients": [
+      "princess.siervo@student.acadsync.edu.ph",
+      "juan.delacruz@student.acadsync.edu.ph",
+      "zyrus.john.magsumbol.edu.ph@gmail.com",
+      "lozadamarklaurence226@gmail.com",
+      "marklaurencelozada6@gmail.com"
+    ],
+    "status": "Success (Simulated)",
+    "mode": "Sandbox",
+    "error_details": ""
+  },
+  {
+    "timestamp": "2026-05-24T20:11:43.350029Z",
+    "subject": "New Announcement: sdfsdfsdf",
+    "sender": "AcadSync Notifications <noreply@yourverifieddomain.com>",
+    "recipients": [
+      "princess.siervo@student.acadsync.edu.ph",
+      "juan.delacruz@student.acadsync.edu.ph",
+      "zyrus.john.magsumbol.edu.ph@gmail.com",
+      "lozadamarklaurence226@gmail.com",
+      "marklaurencelozada6@gmail.com"
+    ],
+    "status": "Success (Simulated)",
+    "mode": "Sandbox",
+    "error_details": ""
+  },
+  {
+    "timestamp": "2026-05-24T20:08:15.435643Z",
+    "subject": "New Announcement: Important Exam Notice",
+    "sender": "AcadSync Testing <noreply@acadsync.edu.ph>",
+    "recipients": [
+      "princess.siervo@student.acadsync.edu.ph",
+      "juan.delacruz@student.acadsync.edu.ph",
+      "zyrus.john.magsumbol.edu.ph@gmail.com",
+      "lozadamarklaurence226@gmail.com",
+      "marklaurencelozada6@gmail.com"
+    ],
+    "status": "Success (Simulated)",
+    "mode": "Sandbox",
+    "error_details": ""
+  }
+]

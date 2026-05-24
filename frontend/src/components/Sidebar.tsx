@@ -58,8 +58,9 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, onClose }: SidebarPro
         {(user.role !== 'admin' && user.role !== 'registrar') && (<>
           <div style={{ fontSize: '9px', fontWeight: 600, color: 'rgba(255,255,255,.2)', textTransform: 'uppercase', letterSpacing: '.12em', padding: '20px 18px 6px' }}>Academic</div>
           <Link id="schedule" icon="fa-calendar-alt" text="Schedule" />
+          <Link id="attendance" icon="fa-user-check" text="Attendance" />
           <Link id="assignments" icon="fa-tasks" text="Assignments" />
-          {(user.role === 'instructor' || user.role === 'program_head') && <Link id="grades" icon="fa-star" text="Grades" />}
+          <Link id="grades" icon="fa-star" text="Grades" />
         </>)}
 
         {(user.role === 'admin' || user.role === 'registrar') && (<>
@@ -67,7 +68,9 @@ export function Sidebar({ activeTab, setActiveTab, isOpen, onClose }: SidebarPro
           <Link id="user-management" icon="fa-users-cog" text="Users" />
           <Link id="sections" icon="fa-layer-group" text="Sections" />
           <Link id="courses" icon="fa-book" text="Courses" />
+          <Link id="attendance" icon="fa-user-check" text="Attendance" />
           <Link id="grades" icon="fa-star" text="Grades" />
+          <Link id="analytics" icon="fa-chart-pie" text="Analytics" />
         </>)}
       </div>
 

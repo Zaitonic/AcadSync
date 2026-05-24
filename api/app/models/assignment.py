@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Index
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Index, Boolean
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -13,12 +13,15 @@ class Assignment(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     instructor_id = Column(String(20), ForeignKey("users.id"), nullable=False)
+    section = Column(String(50), nullable=True)
     course_code = Column(String(20), nullable=False)
     course_name = Column(String(100), nullable=False)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     due_date = Column(DateTime, nullable=False)
     max_points = Column(Integer, nullable=False)
+    allowed_file_types = Column(String(255), default=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.txt,.zip")
+    allow_late = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

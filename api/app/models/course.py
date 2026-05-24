@@ -8,6 +8,7 @@ class Course(Base):
     id = Column(Integer, primary_key=True, index=True)
     code = Column(String(20), unique=True, nullable=False)
     name = Column(String(100), nullable=False)
+    credit_units = Column(Integer, default=3, nullable=False)
 
     # Relationships
     sections = relationship("Section", secondary="section_courses", back_populates="courses")

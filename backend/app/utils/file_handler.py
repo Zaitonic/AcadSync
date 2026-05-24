@@ -2,9 +2,11 @@
 
 import os
 import uuid
-from fastapi import UploadFile
+from fastapi import UploadFile, HTTPException
 
 from app.config import settings
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 
 
 def ensure_upload_dir():
@@ -29,6 +31,8 @@ async def save_upload_file(file: UploadFile, student_id: str, course_code: str) 
 
     # Write file
     content = await file.read()
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="File is too large. Maximum upload size is 20MB.")
     with open(file_path, "wb") as f:
         f.write(content)
 

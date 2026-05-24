@@ -17,9 +17,10 @@ export function AssignmentsView() {
   const [showSubs, setShowSubs] = useState<Assignment | null>(null);
   const [subs, setSubs] = useState<Submission[]>([]);
   const [subsLoading, setSubsLoading] = useState(false);
-  const [createForm, setCreateForm] = useState({ course_code: '', course_name: '', title: '', description: '', due_date: '', max_points: 100 });
+  const [createForm, setCreateForm] = useState({ course_code: '', course_name: '', section: '', title: '', description: '', due_date: '', max_points: 100, allowed_file_types: '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.txt,.zip', allow_late: false });
   const [saving, setSaving] = useState(false);
   const [submitFile, setSubmitFile] = useState<File | null>(null);
+  const [submitUrl, setSubmitUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [previewFile, setPreviewFile] = useState<{ id: number; name: string } | null>(null);
   const [gradeId, setGradeId] = useState<number | null>(null);
@@ -62,21 +63,26 @@ export function AssignmentsView() {
       await api.post('/assignments', { ...f, due_date: new Date(f.due_date).toISOString(), max_points: Number(f.max_points) });
       toast('Assignment created!', 'success', 'fa-check-circle');
       setShowCreate(false);
-      setCreateForm({ course_code: '', course_name: '', title: '', description: '', due_date: '', max_points: 100 });
+      setCreateForm({ course_code: '', course_name: '', section: '', title: '', description: '', due_date: '', max_points: 100, allowed_file_types: '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.txt,.zip', allow_late: false });
       fetchData();
     } catch (e: any) { toast(e.response?.data?.detail || 'Failed to create', 'error', 'fa-times-circle'); }
     finally { setSaving(false); }
   };
 
   const handleSubmitWork = async () => {
-    if (!submitFile || !showSubmit) { toast('Please select a file', 'error', 'fa-exclamation-circle'); return; }
+    if (!showSubmit) return;
+    if (!submitFile && !submitUrl.trim()) { toast('Upload a file or enter a URL', 'error', 'fa-exclamation-circle'); return; }
     setSubmitting(true);
     try {
-      const fd = new FormData();
-      fd.append('file', submitFile);
-      await api.post(`/submissions/${showSubmit.id}/submit`, fd);
+      if (submitFile) {
+        const fd = new FormData();
+        fd.append('file', submitFile);
+        await api.post(`/submissions/${showSubmit.id}/submit`, fd);
+      } else {
+        await api.post(`/submissions/${showSubmit.id}/submit-url`, { url: submitUrl.trim() });
+      }
       toast('Submitted successfully!', 'success', 'fa-check-circle');
-      setShowSubmit(null); setSubmitFile(null);
+      setShowSubmit(null); setSubmitFile(null); setSubmitUrl('');
       fetchData();
     } catch (e: any) { 
       const msg = e.response?.data?.detail || e.message || 'Failed to submit';
@@ -288,12 +294,18 @@ export function AssignmentsView() {
             <label className="label">Course Name (Auto-filled)</label>
             <input className="input" placeholder="Select a course above" value={createForm.course_name} readOnly style={{ background: '#f8fafc', color: '#64748b' }} />
           </div>
+          <div style={{ marginBottom: 16 }}><label className="label">Section / Audience</label><input className="input" placeholder="e.g. BSCS 1-A (blank = all enrolled)" value={createForm.section} onChange={e => setCreateForm({ ...createForm, section: e.target.value })} /></div>
           <div style={{ marginBottom: 16 }}><label className="label">Title</label><input className="input" placeholder="Assignment title" value={createForm.title} onChange={e => setCreateForm({ ...createForm, title: e.target.value })} /></div>
           <div style={{ marginBottom: 16 }}><label className="label">Description</label><textarea className="input" rows={3} placeholder="Instructions..." value={createForm.description} onChange={e => setCreateForm({ ...createForm, description: e.target.value })} style={{ resize: 'none' }} /></div>
           <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
             <div style={{ flex: 1 }}><label className="label">Due Date</label><input type="datetime-local" className="input" value={createForm.due_date} onChange={e => setCreateForm({ ...createForm, due_date: e.target.value })} /></div>
             <div style={{ flex: 1 }}><label className="label">Max Points</label><input type="number" className="input" value={createForm.max_points} onChange={e => setCreateForm({ ...createForm, max_points: Number(e.target.value) })} /></div>
           </div>
+          <div style={{ marginBottom: 16 }}><label className="label">Allowed File Types</label><input className="input" value={createForm.allowed_file_types} onChange={e => setCreateForm({ ...createForm, allowed_file_types: e.target.value })} /></div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20, fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>
+            <input type="checkbox" checked={createForm.allow_late} onChange={e => setCreateForm({ ...createForm, allow_late: e.target.checked })} />
+            Allow late submissions
+          </label>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button className="btn-secondary" onClick={() => setShowCreate(false)}>Cancel</button>
             <button className="btn-primary" onClick={handleCreate} disabled={saving}>
@@ -304,7 +316,7 @@ export function AssignmentsView() {
       )}
 
       {showSubmit && (
-        <Modal onClose={() => { setShowSubmit(null); setSubmitFile(null); }} title={`Submit: ${showSubmit.title}`} icon="fa-upload" iconColor="#16a34a">
+        <Modal onClose={() => { setShowSubmit(null); setSubmitFile(null); setSubmitUrl(''); }} title={`Submit: ${showSubmit.title}`} icon="fa-upload" iconColor="#16a34a">
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 16 }}>
               <strong>{showSubmit.course_code}</strong> · Due: {formatDate(showSubmit.due_date)} · {showSubmit.max_points} points
@@ -312,9 +324,12 @@ export function AssignmentsView() {
             <label className="label">Upload File</label>
             <input type="file" className="input" onChange={e => setSubmitFile(e.target.files?.[0] || null)} style={{ padding: '10px' }} />
             {submitFile && <div style={{ fontSize: 11, color: '#16a34a', marginTop: 8 }}><i className="fas fa-file"></i> {submitFile.name} ({(submitFile.size / 1024).toFixed(1)} KB)</div>}
+            <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--text-muted)', margin: '14px 0' }}>or</div>
+            <label className="label">Submission URL</label>
+            <input className="input" placeholder="https://..." value={submitUrl} onChange={e => setSubmitUrl(e.target.value)} />
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
-            <button className="btn-secondary" onClick={() => { setShowSubmit(null); setSubmitFile(null); }}>Cancel</button>
+            <button className="btn-secondary" onClick={() => { setShowSubmit(null); setSubmitFile(null); setSubmitUrl(''); }}>Cancel</button>
             <button className="btn-primary" onClick={handleSubmitWork} disabled={submitting}>
               {submitting ? <i className="fas fa-spinner fa-spin"></i> : <><i className="fas fa-paper-plane" style={{ marginRight: 6 }}></i>Submit</>}
             </button>
@@ -340,7 +355,7 @@ export function AssignmentsView() {
                           <div>
                             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{s.student_name}</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                              <button onClick={() => setPreviewFile({ id: s.id, name: s.file_name })} style={{ background: 'rgba(79,70,229,0.1)', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: 11, color: '#4f46e5', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
+                              <button onClick={() => s.submission_url ? window.open(s.submission_url, '_blank') : setPreviewFile({ id: s.id, name: s.file_name || 'submission' })} style={{ background: 'rgba(79,70,229,0.1)', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: 11, color: '#4f46e5', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
                                 <i className="fas fa-eye"></i> View Submission
                               </button>
                               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>({s.file_name})</span>
@@ -349,7 +364,7 @@ export function AssignmentsView() {
                           </div>
                           {gradeId === s.id ? (
                             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                              <input type="number" min={0} max={showSubs.max_points} className="input" style={{ width: 60, padding: '6px 8px', fontSize: 12 }} placeholder="Grade" value={gradeVal} onChange={e => setGradeVal(e.target.value)} />
+                              <input type="number" step="any" min={0} max={showSubs.max_points} className="input" style={{ width: 60, padding: '6px 8px', fontSize: 12 }} placeholder="Grade" value={gradeVal} onChange={e => setGradeVal(e.target.value)} />
                               <button className="btn-primary" style={{ padding: '6px 12px', fontSize: 11 }} onClick={() => handleGrade(s.id)}>Save</button>
                               <button className="btn-secondary" style={{ padding: '6px 8px', fontSize: 11 }} onClick={() => setGradeId(null)}>✕</button>
                             </div>
@@ -371,14 +386,26 @@ export function AssignmentsView() {
                           <div>
                             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{s.student_name}</div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                              <button onClick={() => setPreviewFile({ id: s.id, name: s.file_name })} style={{ background: 'rgba(79,70,229,0.1)', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: 11, color: '#4f46e5', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
+                              <button onClick={() => s.submission_url ? window.open(s.submission_url, '_blank') : setPreviewFile({ id: s.id, name: s.file_name || 'submission' })} style={{ background: 'rgba(79,70,229,0.1)', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: 11, color: '#4f46e5', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
                                 <i className="fas fa-eye"></i> View Submission
                               </button>
                               <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>({s.file_name})</span>
                             </div>
                             <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{s.student_id}</div>
                           </div>
-                          <span style={{ background: '#dcfce7', color: '#16a34a', padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 800 }}>{s.grade}/{showSubs.max_points}</span>
+                          
+                          {gradeId === s.id ? (
+                            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                              <input type="number" step="any" min={0} max={showSubs.max_points} className="input" style={{ width: 60, padding: '6px 8px', fontSize: 12 }} placeholder="Grade" value={gradeVal} onChange={e => setGradeVal(e.target.value)} />
+                              <button className="btn-primary" style={{ padding: '6px 12px', fontSize: 11 }} onClick={() => handleGrade(s.id)}>Save</button>
+                              <button className="btn-secondary" style={{ padding: '6px 8px', fontSize: 11 }} onClick={() => setGradeId(null)}>✕</button>
+                            </div>
+                          ) : (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <span style={{ background: '#dcfce7', color: '#16a34a', padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 800 }}>{s.grade}/{showSubs.max_points}</span>
+                              <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 13 }} onClick={() => { setGradeId(s.id); setGradeVal(String(s.grade)); setGradeFeedback(''); }} title="Edit Grade"><i className="fas fa-edit"></i></button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}

@@ -8,6 +8,8 @@ from app.models.user import User
 from app.models.message import Message
 from app.schemas.message import MessageCreate
 from app.security import get_current_user
+from app.utils.activity import create_notification
+from app.realtime import queue_event
 
 router = APIRouter()
 
@@ -89,8 +91,13 @@ def get_message(message_id: int, db: Session = Depends(get_db), current_user: Us
 def send_message(req: MessageCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not db.query(User).filter(User.id == req.to_id).first(): raise HTTPException(404, "Recipient not found.")
     msg = Message(from_id=current_user.id, to_id=req.to_id, subject=req.subject, body=req.body)
-    db.add(msg); db.commit(); db.refresh(msg)
-    return {"success": True, "data": msg_to_dict(msg, db)}
+    db.add(msg)
+    db.flush()
+    create_notification(db, req.to_id, "New message", req.subject, "message", "inbox")
+    db.commit(); db.refresh(msg)
+    payload = msg_to_dict(msg, db)
+    queue_event([req.to_id], "message_created", payload)
+    return {"success": True, "data": payload}
 
 
 @router.patch("/{message_id}/read")

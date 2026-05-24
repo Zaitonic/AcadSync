@@ -35,7 +35,7 @@ class UserCreate(BaseModel):
     enrollment_status: Optional[str] = "Regular"
     section_id: Optional[int] = None
     status: Optional[str] = "Active"
-    password: str
+    password: Optional[str] = None
     year: Optional[str] = None
 
 

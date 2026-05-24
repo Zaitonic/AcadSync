@@ -26,7 +26,7 @@ export function OverviewView({ setActiveTab }: { setActiveTab: (tab: string) => 
   const [activities, setActivities] = useState<Activity[]>([]);
   
   // Student Specific Stats
-  const [attStatus, setAttStatus] = useState({ checked_in_today: false, percentage: 0, total_present: 0 });
+  const [attStatus, setAttStatus] = useState({ checked_in_today: false, pending_today: false, percentage: 0, total_present: 0, total_records: 0, active_class: null as any });
   const [studentStats, setStudentStats] = useState({ performance: 0, pending_assignments: 0, average_grade: 0 });
   const [attHistory, setAttHistory] = useState<string[]>([]);
   const [showAttModal, setShowAttModal] = useState(false);
@@ -59,7 +59,7 @@ export function OverviewView({ setActiveTab }: { setActiveTab: (tab: string) => 
         api.get('/users'),
         api.get('/announcements')
       ]);
-      const recentUsers = (usersRes.data.data || []).slice(0, 3).map((u: any) => ({
+      const recentUsers = (usersRes.data.data.items || usersRes.data.data || []).slice(0, 3).map((u: any) => ({
         id: `u-${u.id}`,
         type: 'user',
         title: 'New User Registered',
@@ -68,7 +68,7 @@ export function OverviewView({ setActiveTab }: { setActiveTab: (tab: string) => 
         icon: 'fa-user-plus',
         color: '#6366f1'
       }));
-      const recentAnn = (annRes.data.data || []).slice(0, 2).map((a: any) => ({
+      const recentAnn = (annRes.data.data.items || annRes.data.data || []).slice(0, 2).map((a: any) => ({
         id: `a-${a.id}`,
         type: 'announcement',
         title: 'New Announcement',
@@ -128,15 +128,15 @@ export function OverviewView({ setActiveTab }: { setActiveTab: (tab: string) => 
     try {
       const [attRes, gradesRes, assignRes] = await Promise.all([
         api.get('/attendance/status'),
-        api.get('/grades'),
+        api.get('/grades/my'),
         api.get('/assignments')
       ]);
       setAttStatus(attRes.data.data);
       const pendingCount = (assignRes.data.data.items || []).filter((a: any) => !a.is_submitted).length;
-      const grades = gradesRes.data.data || [];
-      const validGrades = grades.filter((g: any) => g.grade > 0);
-      const avg = validGrades.length > 0 ? validGrades.reduce((acc: any, curr: any) => acc + curr.grade, 0) / validGrades.length : 0;
-      const perf = validGrades.length > 0 ? validGrades.reduce((acc: any, curr: any) => acc + curr.percentage, 0) / validGrades.length : 0;
+      const grades = gradesRes.data.data.items || [];
+      const validGrades = grades.filter((g: any) => g.final_grade > 0);
+      const avg = gradesRes.data.data.gwa || 0;
+      const perf = gradesRes.data.data.weighted_percentage || 0;
       setStudentStats({
         performance: Math.round(perf),
         pending_assignments: pendingCount,
@@ -159,7 +159,7 @@ export function OverviewView({ setActiveTab }: { setActiveTab: (tab: string) => 
   const openHistory = async () => {
     try {
       const { data } = await api.get('/attendance/history');
-      setAttHistory(data.data || []);
+      setAttHistory((data.data || []).map((r: any) => r.attendance_date || r));
       setShowAttModal(true);
     } catch (e) {
       toast('Failed to load history', 'error', 'fa-times-circle');
@@ -388,8 +388,8 @@ export function OverviewView({ setActiveTab }: { setActiveTab: (tab: string) => 
               <div style={{ fontSize: '32px', fontWeight: 800, color: 'var(--text_primary)', letterSpacing: '-.03em', lineHeight: 1 }}>{attStatus.percentage}%</div>
               <div style={{ marginTop: '16px' }}>
                 {attStatus.checked_in_today ? (
-                  <div style={{ background: '#ecfdf5', color: '#059669', fontSize: '11px', fontWeight: 800, padding: '8px', borderRadius: '8px', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                    <i className="fas fa-check-circle"></i> Attendance Marked
+                  <div style={{ background: attStatus.pending_today ? '#fef3c7' : '#ecfdf5', color: attStatus.pending_today ? '#b45309' : '#059669', fontSize: '11px', fontWeight: 800, padding: '8px', borderRadius: '8px', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                    <i className="fas fa-check-circle"></i> {attStatus.pending_today ? 'Pending Approval' : 'Attendance Marked'}
                   </div>
                 ) : (
                   <button className="btn-primary" style={{ width: '100%', padding: '8px', fontSize: '11px', background: '#ec4899', border: 'none' }} onClick={handleCheckIn}>

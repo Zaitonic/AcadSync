@@ -22,6 +22,7 @@ def get_preferences(db: Session = Depends(get_db), current_user: User = Depends(
         "dark_mode": pref.dark_mode, "accent_color": pref.accent_color,
         "notifications_email": pref.notifications_email, "notifications_bell": pref.notifications_bell,
         "notifications_messages": pref.notifications_messages,
+        "notifications_push": pref.notifications_push, "notifications_sms": pref.notifications_sms,
     }}
 
 
@@ -37,9 +38,12 @@ def update_preferences(req: PreferenceUpdate, db: Session = Depends(get_db),
     if req.notifications_email is not None: pref.notifications_email = req.notifications_email
     if req.notifications_bell is not None: pref.notifications_bell = req.notifications_bell
     if req.notifications_messages is not None: pref.notifications_messages = req.notifications_messages
+    if req.notifications_push is not None: pref.notifications_push = req.notifications_push
+    if req.notifications_sms is not None: pref.notifications_sms = req.notifications_sms
     db.commit(); db.refresh(pref)
     return {"success": True, "data": {
         "dark_mode": pref.dark_mode, "accent_color": pref.accent_color,
         "notifications_email": pref.notifications_email, "notifications_bell": pref.notifications_bell,
         "notifications_messages": pref.notifications_messages,
+        "notifications_push": pref.notifications_push, "notifications_sms": pref.notifications_sms,
     }}

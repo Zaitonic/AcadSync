@@ -1,5 +1,8 @@
 """User endpoints."""
 
+import random
+import string
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -347,6 +350,7 @@ def create_user(
     new_id = generate_user_id(db, request.role, year=request.year)
     name = f"{request.first_name} {request.last_name}"
     avatar = (request.first_name[0] + request.last_name[0]).upper()
+    default_password = request.password or "".join(random.choices(string.ascii_letters + string.digits, k=10))
 
     section_name = request.department_section
     if request.section_id:
@@ -356,7 +360,7 @@ def create_user(
 
     user = User(
         id=new_id,
-        password_hash=hash_password(request.password),
+        password_hash=hash_password(default_password),
         name=name,
         role=request.role,
         email=request.email or None,
@@ -374,7 +378,7 @@ def create_user(
 
     return {
         "success": True,
-        "data": user_to_response(user),
+        "data": {**user_to_response(user), "default_password": default_password if not request.password else None},
         "message": "User created successfully",
     }
 

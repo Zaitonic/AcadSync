@@ -15,7 +15,15 @@ class Settings(BaseSettings):
             CORS_ORIGINS: list[str] = [
                 "http://localhost:5173",
                 "http://127.0.0.1:5173",
+                "http://localhost:5174",
+                "http://127.0.0.1:5174",
+                "http://localhost:5175",
+                "http://127.0.0.1:5175",
+                "http://localhost:5176",
+                "http://127.0.0.1:5176",
                 "http://localhost:3000",
+                "http://127.0.0.1:3000",
+                "https://acad-sync-one.vercel.app",
                 "http://127.0.0.1:3000",
                 "https://acad-sync-one.vercel.app",
                 "https://acad-sync-2a5ts36a0-gargolesjohn853-3274s-projects.vercel.app",
@@ -35,5 +43,10 @@ class Settings(BaseSettings):
             GOOGLE_CLIENT_ID: str = ""
             FACEBOOK_APP_ID: str = ""
             FACEBOOK_APP_SECRET: str = ""
+
+    # Brevo Email Configuration
+            BREVO_API_KEY: str = ""
+            BREVO_SENDER_EMAIL: str = "noreply@acadsync.edu.ph"
+            BREVO_SENDER_NAME: str = "AcadSync Notifications"
 
 settings = Settings()

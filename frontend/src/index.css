@@ -396,3 +396,13 @@ h2,h3{color:var(--text-primary)!important}
 .xlsx-preview-content table tr:hover {
   background: #f1f5f9;
 }
+
+/* Hide number input spinners */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}
